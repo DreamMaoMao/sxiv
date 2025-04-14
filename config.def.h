@@ -48,10 +48,10 @@ static const bool ALPHA_LAYER = false;
 #ifdef _THUMBS_CONFIG
 
 /* thumbnail sizes in pixels (width == height): */
-static const int thumb_sizes[] = { 32, 64, 96, 180, 256 };
+static const int thumb_sizes[] = { 32, 64, 96, 128, 160 };
 
 /* thumbnail size at startup, index into thumb_sizes[]: */
-static const int THUMB_SIZE = 3;
+static const int THUMB_SIZE = 6;
 
 #endif
 #ifdef _MAPPINGS_CONFIG
@@ -69,15 +69,15 @@ static const keymap_t keys[] = {
 	{ 0,            XK_G,             g_n_or_last,          None },
 	{ 0,            XK_r,             g_reload_image,       None },
 	{ 0,            XK_D,             g_remove_image,       None },
-	{ ControlMask,  XK_h,             g_scroll_screen,      DIR_LEFT },
-	{ ControlMask,  XK_Left,          g_scroll_screen,      DIR_LEFT },
-	{ ControlMask,  XK_j,             g_scroll_screen,      DIR_DOWN },
-	{ ControlMask,  XK_Down,          g_scroll_screen,      DIR_DOWN },
-	{ ControlMask,  XK_k,             g_scroll_screen,      DIR_UP },
-	{ ControlMask,  XK_Up,            g_scroll_screen,      DIR_UP },
-	{ ControlMask,  XK_l,             g_scroll_screen,      DIR_RIGHT },
-	{ ControlMask,  XK_Right,         g_scroll_screen,      DIR_RIGHT },
-	{ 0,            XK_equal,         g_zoom,               +1 },
+	{ Mod1Mask,  XK_h,             g_scroll_screen,      DIR_LEFT },
+	{ Mod1Mask,  XK_Left,          g_scroll_screen,      DIR_LEFT },
+	{ Mod1Mask,  XK_j,             g_scroll_screen,      DIR_DOWN },
+	{ Mod1Mask,  XK_Down,          g_scroll_screen,      DIR_DOWN },
+	{ Mod1Mask,  XK_k,             g_scroll_screen,      DIR_UP },
+	{ Mod1Mask,  XK_Up,            g_scroll_screen,      DIR_UP },
+	{ Mod1Mask,  XK_l,             g_scroll_screen,      DIR_RIGHT },
+	{ Mod1Mask,  XK_Right,         g_scroll_screen,      DIR_RIGHT },
+	{ 0,            XK_plus,          g_zoom,               +1 },
 	{ 0,            XK_KP_Add,        g_zoom,               +1 },
 	{ 0,            XK_minus,         g_zoom,               -1 },
 	{ 0,            XK_KP_Subtract,   g_zoom,               -1 },
