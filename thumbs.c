@@ -503,51 +503,78 @@ void tns_render(tns_t *tns)
 
 void tns_draw_easymotion_label(tns_t *tns, int n)
 {
-	if (n >= 0 && n < LEN(easymotion_label) && n < *tns->cnt && tns->thumbs[n].im != NULL) {
-		win_t *win = tns->win;
-		thumb_t *t = &tns->thumbs[n];
-		XftDraw *d;
-		win_env_t *e;
-		char *label = easymotion_label[tns->use_label_count];
-		int len1,len2, tw1,tw2;
-		e = &win->env;
+    if (n >= 0 && n < LEN(easymotion_label) && n < *tns->cnt && tns->thumbs[n].im != NULL) {
+        win_t *win = tns->win;
+        thumb_t *t = &tns->thumbs[n];
+        XftDraw *d;
+        win_env_t *e;
+        char *label = easymotion_label[tns->use_label_count];
+        int len1, len2, tw1, tw2;
+        e = &win->env;
 
-		if(t->y  < 0 || t->y > win->h)
-			return;
-		d = XftDrawCreate(e->dpy, win->buf.pm, DefaultVisual(e->dpy, e->scr),
-						  DefaultColormap(e->dpy, e->scr));
+        if (t->y < 0 || t->y > win->h)
+            return;
 
-		char text1[] = {label[0], '\0'};
-		char text2[] = {label[1], '\0'};	
-		len1 = strlen(text1);
-		len2 = strlen(text2);
-		tw1 = TEXTWIDTH(win, text1, len1);
-		tw2 = TEXTWIDTH(win, text2, len2);
+        d = XftDrawCreate(e->dpy, win->buf.pm, DefaultVisual(e->dpy, e->scr),
+                          DefaultColormap(e->dpy, e->scr));
 
+        char text1[] = {label[0], '\0'};
+        char text2[] = {label[1], '\0'};    
+        len1 = strlen(text1);
+        len2 = strlen(text2);
+        tw1 = TEXTWIDTH(win, text1, len1);
+        tw2 = TEXTWIDTH(win, text2, len2);
 
-		int x = t->x +  t->w/2 - tw1/2 - tw2/2;
-		int y = t->y + t->h/2;
+        int tw = tw1 + tw2;
+        
+        /* 估算文本高度: 等宽字体下，2个字符的宽度大概等于1个字符的高度 */
+        int th = tw; 
+        if (th < 14) th = 14; /* 极小字体的兜底 */
 
-		t->easymotion_label = easymotion_label[tns->use_label_count];
-		tns->use_label_count++;
+        /* 定义边距和边框 */
+        int pad_x = 8;
+        int pad_y = 8;
+        int bw = 3;
 
-		XSetForeground(e->dpy, gc, win->bg.pixel);
-		XFillRectangle(e->dpy, win->buf.pm, gc, x-5, y-(tw1+tw2), tw1+tw2+10, tw1+tw2+10);
+        /* 获取缩略图的绝对中心点 (Center X, Center Y) */
+        int cx = t->x + t->w / 2;
+        int cy = t->y + t->h / 2;
 
-		win_draw_rect(win, x - 7, y-(tw1+tw2), tw1+tw2+12, 2, true, 1, win->lb.pixel);
-		win_draw_rect(win, x - 7, y-(tw1+tw2) + tw1+tw2+10, tw1+tw2+12, 2, true, 1, win->lb.pixel);
-		win_draw_rect(win, x - 7, y-(tw1+tw2), 2, tw1+tw2+10, true, 1, win->lb.pixel);
-		win_draw_rect(win, x - 7 + tw1+tw2 + 10, y-(tw1+tw2), 2, tw1+tw2+10, true, 1, win->lb.pixel);
+        /* 先计算并居中放置背景框 */
+        int bg_w = tw + (pad_x * 2);
+        int bg_h = th + (pad_y * 2);
+        int bg_x = cx - bg_w / 2;
+        int bg_y = cy - bg_h / 2;
 
+        t->easymotion_label = easymotion_label[tns->use_label_count];
+        tns->use_label_count++;
 
+        /* 绘制背景 */
+        XSetForeground(e->dpy, gc, win->bg.pixel);
+        XFillRectangle(e->dpy, win->buf.pm, gc, bg_x, bg_y, bg_w, bg_h);
 
-		if(tns->easymotion_first_keysym && XKeysymToString(tns->easymotion_first_keysym)[0] == label[0]) {
-			win_draw_text(win, d, &win->hl, x, y, text1, len1, tw1);
-		} else {
-			win_draw_text(win, d, &win->lb, x, y, text1, len1, tw1);
-		}
-		win_draw_text(win, d, &win->lb, x+tw1, y, text2, len2, tw2);
-	}
+        /* 严丝合缝绘制边框 */
+        win_draw_rect(win, bg_x - bw, bg_y - bw, bg_w + (2 * bw), bw, true, 1, win->lb.pixel);
+        win_draw_rect(win, bg_x - bw, bg_y + bg_h, bg_w + (2 * bw), bw, true, 1, win->lb.pixel);
+        win_draw_rect(win, bg_x - bw, bg_y, bw, bg_h, true, 1, win->lb.pixel);
+        win_draw_rect(win, bg_x + bg_w, bg_y, bw, bg_h, true, 1, win->lb.pixel);
+
+        /* 计算文本坐标 */
+        /* XftDrawString 的 y 是基线。我们将基线放置在文字高度空间的 72% 处 */
+        int x = cx - tw / 2;
+        int y = bg_y + pad_y + (th * 72 / 100); 
+
+        /* 绘制文本 */
+        if (tns->easymotion_first_keysym && 
+            XKeysymToString(tns->easymotion_first_keysym)[0] == label[0]) {
+            win_draw_text(win, d, &win->hl, x, y, text1, len1, tw1);
+        } else {
+            win_draw_text(win, d, &win->lb, x, y, text1, len1, tw1);
+        }
+        win_draw_text(win, d, &win->lb, x + tw1, y, text2, len2, tw2);
+
+        XftDrawDestroy(d);
+    }
 }
 
 void tns_mark(tns_t *tns, int n, bool mark)
